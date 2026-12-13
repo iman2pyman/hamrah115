@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var payment: Payment
     private var paymentConnection: Connection? = null
     @Volatile private var billingConnected = false
-    @Volatile private var premiumActive = false
+    @Volatile private var premiumActive = BuildConfig.FLAVOR == "full"
     @Volatile private var billingMessage = "در حال بررسی اشتراک…"
 
     companion object {
@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
         const val RSA_PUBLIC_KEY = "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDjZlK+KLipejMyLhkw9JwgfHBRwqYqvEWALJBOZeQNttr8sVH0w/vjR04uibUohgeZ5pY+3pTqmkFeGela0izZvWtR7q09Pc67y9s+gSnJ7U4t8CYO4FfqLtXo/ha/4jrS3oacrDJdLLFECfpDOjl/w5F8d71vmKPhcoIz0LcUk1/7D80j3dT7inuMw5Xjy6A3qn46gjfoJ81FfiruHsgJmbjyhMpqga2gcifmKDcCAwEAAQ=="
         // The first 30 entries in the source protocol list are free. These are PDF start pages for entries 31-61.
         val PREMIUM_PDF_PAGES = setOf(62, 64, 66, 68, 70, 71, 72, 74, 76, 78, 80, 82, 84, 86, 90, 91, 92, 94, 96, 97, 98, 101, 102, 104, 106, 107, 110, 112, 114, 116, 118)
-        @JvmField @Volatile var premiumAccess: Boolean = false
+        @JvmField @Volatile var premiumAccess: Boolean = BuildConfig.FLAVOR == "full"
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -52,6 +52,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun initializeBilling() {
+        if (BuildConfig.FLAVOR == "full") {
+            billingConnected = false
+            premiumActive = true
+            premiumAccess = true
+            billingMessage = "دسترسی کامل به همه پروتکل‌ها فعال است."
+            publishStatus()
+            return
+        }
         val security = SecurityCheck.Enable(rsaPublicKey = RSA_PUBLIC_KEY)
         payment = Payment(this, PaymentConfiguration(localSecurityCheck = security))
         paymentConnection = payment.connect {
@@ -78,6 +86,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun querySubscription() {
+        if (BuildConfig.FLAVOR == "full") {
+            premiumActive = true
+            premiumAccess = true
+            billingMessage = "دسترسی کامل به همه پروتکل‌ها فعال است."
+            publishStatus()
+            return
+        }
         if (!billingConnected) {
             premiumActive = false
             premiumAccess = false
@@ -152,6 +167,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun subscribe() { runOnUiThread { startSubscription() } }
         @JavascriptInterface fun refreshSubscription() { runOnUiThread { if (billingConnected) querySubscription() else initializeBilling() } }
         @JavascriptInterface fun isPremium(): Boolean = premiumActive
+        @JavascriptInterface fun isFullAccess(): Boolean = BuildConfig.FLAVOR == "full"
     }
 
     override fun onResume() {
