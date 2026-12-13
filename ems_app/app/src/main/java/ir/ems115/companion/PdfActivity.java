@@ -84,7 +84,7 @@ public class PdfActivity extends Activity {
         bar.setPadding(6,5,6,5);
         bar.setBackground(new android.graphics.drawable.GradientDrawable() {{
             setColor(Color.WHITE); setCornerRadius(28f);
-        }};
+        }});
         Button prev=button("❮");
         prev.setOnClickListener(v->{if(pageNo>1){pageNo--;showPage();}});
         Button next=button("❯");
