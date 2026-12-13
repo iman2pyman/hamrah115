@@ -65,17 +65,26 @@ public class PdfActivity extends Activity {
     }
 
     private Button button(String t) {
-        Button b=new Button(this); b.setText(t); b.setAllCaps(false); return b;
+        Button b=new Button(this);
+        b.setText(t); b.setAllCaps(false); b.setTextSize(13);
+        b.setTextColor(Color.rgb(15,55,95));
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(220,235,249)));
+        b.setPadding(12,8,12,8);
+        return b;
     }
 
     private void build() {
         LinearLayout root=new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(238,243,248));
+        root.setBackgroundColor(Color.rgb(237,244,251));
+        root.setPadding(8,8,8,8);
 
         LinearLayout bar=new LinearLayout(this);
         bar.setGravity(Gravity.CENTER);
-        bar.setPadding(4,4,4,4);
+        bar.setPadding(6,5,6,5);
+        bar.setBackground(new android.graphics.drawable.GradientDrawable() {{
+            setColor(Color.WHITE); setCornerRadius(28f);
+        }};
         Button prev=button("❮");
         prev.setOnClickListener(v->{if(pageNo>1){pageNo--;showPage();}});
         Button next=button("❯");
@@ -86,10 +95,11 @@ public class PdfActivity extends Activity {
         label=new TextView(this);
         label.setTextColor(Color.rgb(15,55,95));
         label.setGravity(Gravity.CENTER);
+        label.setTextSize(13); label.setTypeface(null, android.graphics.Typeface.BOLD);
         Button more=button("⋮ بیشتر");
-        more.setAlpha(0.68f);
+        more.setAlpha(1f);
         more.setTextColor(Color.rgb(15,55,95));
-        more.setBackgroundColor(Color.rgb(226,237,248));
+        more.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(226,237,248)));
         more.setOnClickListener(v->showMoreMenu());
         bar.addView(prev);
         bar.addView(label,new LinearLayout.LayoutParams(0,-2,1));
@@ -97,18 +107,11 @@ public class PdfActivity extends Activity {
         bar.addView(more);
         root.addView(bar);
 
-        LinearLayout controls=new LinearLayout(this);
-        controls.setGravity(Gravity.CENTER);
-        Button fit=button("اندازه صفحه");
-        fit.setOnClickListener(v->resetImageZoom());
-        Button jump=button("رفتن به صفحه");
-        jump.setOnClickListener(v->showJumpDialog());
-        controls.addView(fit);
-        controls.addView(jump);
-        root.addView(controls);
-
         stage=new FrameLayout(this);
-        stage.setBackgroundColor(Color.WHITE);
+        stage.setBackground(new android.graphics.drawable.GradientDrawable() {{
+            setColor(Color.WHITE); setCornerRadius(18f);
+        }});
+        stage.setElevation(3f);
         image=new ImageView(this);
         image.setScaleType(ImageView.ScaleType.MATRIX);
         image.setBackgroundColor(Color.WHITE);
@@ -124,7 +127,9 @@ public class PdfActivity extends Activity {
         replacementPage.setVisibility(View.GONE);
         stage.addView(replacementPage,new FrameLayout.LayoutParams(-1,-1));
 
-        root.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout.LayoutParams stageParams=new LinearLayout.LayoutParams(-1,0,1);
+        stageParams.setMargins(0,10,0,0);
+        root.addView(stage,stageParams);
         setContentView(root);
         scaleDetector=new ScaleGestureDetector(this,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
             @Override public boolean onScale(ScaleGestureDetector detector) {
