@@ -13,6 +13,14 @@ android {
         versionCode 3
         versionName '1.2.1'
     }
+    flavorDimensions 'edition'
+    productFlavors {
+        bazaar { dimension 'edition' }
+        full {
+            dimension 'edition'
+            applicationIdSuffix '.full'
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
