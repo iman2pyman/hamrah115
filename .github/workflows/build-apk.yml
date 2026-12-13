@@ -16,15 +16,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Source code is stored as normal GitHub files under ems_app/.
-      # The legacy ZIP is retained only as the source of binary assets
-      # (the original PDF and launcher PNGs), so GitHub can display the code.
-      - name: Restore binary assets from legacy archive
+      # The current protocols PDF is tracked directly in the repository.
+      # The legacy ZIP is used only for launcher image assets.
+      - name: Restore launcher assets from legacy archive
         run: |
           mkdir -p legacy_archive
           unzip -o Hamrah115-Android-Project.zip -d legacy_archive
           mkdir -p ems_app/app/src/main/assets
-          cp legacy_archive/ems_app/app/src/main/assets/protocols.pdf ems_app/app/src/main/assets/
+          test -s ems_app/app/src/main/assets/protocols.pdf
           cp legacy_archive/ems_app/app/src/main/assets/app_icon_512.png ems_app/app/src/main/assets/
           for density in hdpi mdpi xhdpi xxhdpi xxxhdpi; do
             mkdir -p "ems_app/app/src/main/res/mipmap-$density"
