@@ -3,7 +3,7 @@ name: Build Hamrah115 Signed Release APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main, master, preview/next-changes]
 
 permissions:
   contents: read
@@ -107,13 +107,13 @@ jobs:
       - name: Upload Cafe Bazaar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Hamrah115-CafeBazaar-v1.2.1
+          name: Hamrah115-CafeBazaar-v1.2.1-Preview
           path: ems_app/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk
           if-no-files-found: error
 
       - name: Upload Full Access APK
         uses: actions/upload-artifact@v4
         with:
-          name: Hamrah115-FullAccess-v1.2.1
+          name: Hamrah115-FullAccess-v1.2.1-Preview
           path: ems_app/app/build/outputs/apk/full/release/app-full-release.apk
           if-no-files-found: error
