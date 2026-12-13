@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    buildFeatures { buildConfig true }
     namespace 'ir.ems115.companion'
     compileSdk 35
     defaultConfig {
