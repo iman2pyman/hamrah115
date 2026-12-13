@@ -7,6 +7,8 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.activity.ComponentActivity
 import ir.cafebazaar.poolakey.Connection
 import ir.cafebazaar.poolakey.Payment
@@ -22,6 +24,7 @@ class MainActivity : ComponentActivity() {
     @Volatile private var billingConnected = false
     @Volatile private var premiumActive = BuildConfig.FLAVOR == "full"
     @Volatile private var billingMessage = "در حال بررسی اشتراک…"
+    private var lastBackPressedAt = 0L
 
     companion object {
         const val SUBSCRIPTION_ID = "115_EMS_guide"
@@ -155,29 +158,51 @@ class MainActivity : ComponentActivity() {
     }
 
     inner class Bridge {
-        @JavascriptInterface fun openPdf(page: Int) {
+        @JavascriptInterface fun openPdf(page: Int, protocolIndex: Int) {
             runOnUiThread {
                 if (page >= 62 && !premiumActive) {
                     web.evaluateJavascript("window.showPaywall && window.showPaywall();", null)
                     return@runOnUiThread
                 }
-                startActivity(android.content.Intent(this@MainActivity, PdfActivity::class.java).putExtra("page", page.coerceIn(1, 119)))
+                startActivity(android.content.Intent(this@MainActivity, PdfActivity::class.java).putExtra("page", page.coerceIn(1, 119)).putExtra("protocolIndex", protocolIndex.coerceIn(0, 60)))
             }
         }
         @JavascriptInterface fun subscribe() { runOnUiThread { startSubscription() } }
         @JavascriptInterface fun refreshSubscription() { runOnUiThread { if (billingConnected) querySubscription() else initializeBilling() } }
+        @JavascriptInterface fun getProtocolData(): String {
+            val prefs = getSharedPreferences("protocol_data", MODE_PRIVATE)
+            val favs = JSONArray()
+            val notes = JSONObject()
+            val marks = JSONObject()
+            for (i in 0..60) {
+                if (prefs.getBoolean("favorite_$i", false)) favs.put(i)
+                prefs.getString("note_$i", null)?.takeIf { it.isNotBlank() }?.let { notes.put(i.toString(), it) }
+                prefs.getString("mark_$i", null)?.let { marks.put(i.toString(), it) }
+            }
+            return JSONObject().put("favs", favs).put("notes", notes).put("marks", marks).toString()
+        }
         @JavascriptInterface fun isPremium(): Boolean = premiumActive
         @JavascriptInterface fun isFullAccess(): Boolean = BuildConfig.FLAVOR == "full"
     }
 
     override fun onResume() {
         super.onResume()
-        if (::web.isInitialized) querySubscription()
+        if (::web.isInitialized) { querySubscription(); web.evaluateJavascript("window.syncProtocolData && window.syncProtocolData();", null) }
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (!::web.isInitialized) { super.onBackPressed(); return }
+        web.evaluateJavascript("window.handleHardwareBack ? window.handleHardwareBack() : false") { result ->
+            if (result == "true") return@evaluateJavascript
+            val now = System.currentTimeMillis()
+            if (now - lastBackPressedAt < 2000L) {
+                finish()
+            } else {
+                lastBackPressedAt = now
+                Toast.makeText(this, "برای خروج، یک بار دیگر دکمه بازگشت را لمس کنید.", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override fun onDestroy() {
