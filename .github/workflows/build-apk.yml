@@ -4,9 +4,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master, preview/next-changes]
+    paths-ignore:
+      - Hamrah115-Android-Project.zip
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -15,6 +17,37 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+
+      - name: Remove obsolete PDF from legacy ZIP
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile, ZIP_DEFLATED
+          from pathlib import Path
+          archive = Path("Hamrah115-Android-Project.zip")
+          obsolete = "ems_app/app/src/main/assets/protocols.pdf"
+          temp = archive.with_suffix(".zip.tmp")
+          with ZipFile(archive, "r") as source, ZipFile(temp, "w", ZIP_DEFLATED) as target:
+              names = source.namelist()
+              if obsolete in names:
+                  for item in source.infolist():
+                      if item.filename != obsolete:
+                          target.writestr(item, source.read(item.filename))
+              else:
+                  temp.unlink(missing_ok=True)
+                  print("Legacy PDF already absent")
+                  raise SystemExit(0)
+          temp.replace(archive)
+          with ZipFile(archive, "r") as check:
+              assert obsolete not in check.namelist()
+          PY
+          if ! git diff --quiet -- Hamrah115-Android-Project.zip; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Hamrah115-Android-Project.zip
+            git commit -m "Remove obsolete PDF from legacy project ZIP"
+            git push
+          fi
 
       # The current protocols PDF is tracked directly in the repository.
       # The legacy ZIP is used only for launcher image assets.
