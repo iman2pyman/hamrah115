@@ -87,6 +87,9 @@ public class PdfActivity extends Activity {
         label.setTextColor(Color.rgb(15,55,95));
         label.setGravity(Gravity.CENTER);
         Button more=button("⋮ بیشتر");
+        more.setAlpha(0.68f);
+        more.setTextColor(Color.rgb(15,55,95));
+        more.setBackgroundColor(Color.rgb(226,237,248));
         more.setOnClickListener(v->showMoreMenu());
         bar.addView(prev);
         bar.addView(label,new LinearLayout.LayoutParams(0,-2,1));
