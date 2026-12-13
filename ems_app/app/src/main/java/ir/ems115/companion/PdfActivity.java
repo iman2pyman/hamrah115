@@ -100,7 +100,7 @@ public class PdfActivity extends Activity {
         LinearLayout controls=new LinearLayout(this);
         controls.setGravity(Gravity.CENTER);
         Button fit=button("اندازه صفحه");
-        fit.setOnClickListener(v->{if(pageNo==71){replacementPage.zoomOut();replacementPage.zoomOut();}else resetImageZoom();});
+        fit.setOnClickListener(v->resetImageZoom());
         Button jump=button("رفتن به صفحه");
         jump.setOnClickListener(v->showJumpDialog());
         controls.addView(fit);
@@ -211,16 +211,6 @@ public class PdfActivity extends Activity {
 
     private void showPage() {
         try {
-            if(pageNo==71) {
-                image.setVisibility(View.GONE);
-                replacementPage.setVisibility(View.VISIBLE);
-                if(!replacementLoaded) {
-                    replacementPage.loadUrl("file:///android_asset/page71.html");
-                    replacementLoaded=true;
-                }
-                label.setText("صفحه ۷۱ از ۱۱۹ • پروتکل افزایش فشار خون");
-                return;
-            }
             replacementPage.setVisibility(View.GONE);
             image.setVisibility(View.VISIBLE);
             if(renderer==null)return;
