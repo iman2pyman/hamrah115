@@ -1,12 +1,14 @@
-name: Build Hamrah115 Signed Release APK
+name: Build Hamrah115 Cafe Bazaar Update APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main, master, preview/next-changes]
+    paths-ignore:
+      - Hamrah115-Android-Project.zip
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -16,20 +18,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Source code is stored as normal GitHub files under ems_app/.
-      # The legacy ZIP is retained only as the source of binary assets
-      # (the original PDF and launcher PNGs), so GitHub can display the code.
-      - name: Restore binary assets from legacy archive
+
+      # Preview build: restore the PDF and launcher assets from the verified legacy ZIP paths.
+      # The archive stores its project under Hamrah115-Android-Project/.
+      - name: Restore PDF and launcher assets from legacy archive
         run: |
           mkdir -p legacy_archive
           unzip -o Hamrah115-Android-Project.zip -d legacy_archive
-          mkdir -p ems_app/app/src/main/assets
-          cp legacy_archive/ems_app/app/src/main/assets/protocols.pdf ems_app/app/src/main/assets/
-          cp legacy_archive/ems_app/app/src/main/assets/app_icon_512.png ems_app/app/src/main/assets/
+          LEGACY_ROOT="legacy_archive/Hamrah115-Android-Project/Hamrah115-Android-Project/ems_app/app/src/main"
+          test -s "$LEGACY_ROOT/assets/protocols.pdf"
+          test -s "$LEGACY_ROOT/assets/app_icon_512.png"
+          cp "$LEGACY_ROOT/assets/protocols.pdf" ems_app/app/src/main/assets/
+          cp "$LEGACY_ROOT/assets/app_icon_512.png" ems_app/app/src/main/assets/
           for density in hdpi mdpi xhdpi xxhdpi xxxhdpi; do
             mkdir -p "ems_app/app/src/main/res/mipmap-$density"
-            cp "legacy_archive/ems_app/app/src/main/res/mipmap-$density/ic_launcher.png" "ems_app/app/src/main/res/mipmap-$density/"
+            cp "$LEGACY_ROOT/res/mipmap-$density/ic_launcher.png" "ems_app/app/src/main/res/mipmap-$density/"
           done
+
+      - name: Install PDF audit tools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Audit PDF page-to-protocol mapping
+        run: |
+          PDF="ems_app/app/src/main/assets/protocols.pdf"
+          pdfinfo "$PDF" | grep -E '^(Pages|Page size):'
+          pdftotext -layout "$PDF" /tmp/protocol-pages.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          pages = Path('/tmp/protocol-pages.txt').read_text(errors='replace').split('\f')
+          print('PDF_PAGE_AUDIT_BEGIN')
+          for n, page in enumerate(pages, 1):
+              lines = [' '.join(x.split()) for x in page.splitlines() if x.strip()]
+              if 1 <= n <= 119:
+                  print(f'{n:03}: ' + (' | '.join(lines[:4])[:280] if lines else '[BLANK PAGE]'))
+          print('PDF_PAGE_AUDIT_END')
+          PY
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -93,27 +116,17 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-        run: gradle --no-daemon assembleBazaarRelease assembleFullRelease
+        run: gradle --no-daemon assembleBazaarRelease
 
       - name: Verify APK signatures
         run: |
           BAZAAR_APK="ems_app/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk"
-          FULL_APK="ems_app/app/build/outputs/apk/full/release/app-full-release.apk"
           test -f "$BAZAAR_APK"
-          test -f "$FULL_APK"
           /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs "$BAZAAR_APK"
-          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs "$FULL_APK"
 
-      - name: Upload Cafe Bazaar APK
+      - name: Upload Cafe Bazaar Update APK
         uses: actions/upload-artifact@v4
         with:
-          name: Hamrah115-CafeBazaar-v1.2.1
+          name: Hamrah115-CafeBazaar-v1.2.2
           path: ems_app/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk
-          if-no-files-found: error
-
-      - name: Upload Full Access APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Hamrah115-FullAccess-v1.2.1
-          path: ems_app/app/build/outputs/apk/full/release/app-full-release.apk
           if-no-files-found: error
