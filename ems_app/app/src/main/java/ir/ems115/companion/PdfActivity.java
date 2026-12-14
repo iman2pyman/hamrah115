@@ -35,6 +35,7 @@ public class PdfActivity extends Activity {
     private FrameLayout stage;
     private WebView replacementPage;
     private boolean replacementLoaded=false;
+    private String htmlAsset=null;
     private final Matrix imageMatrix=new Matrix();
     private float fitScale=1f, currentScale=1f, lastX, lastY;
     private ScaleGestureDetector scaleDetector;
@@ -43,12 +44,23 @@ public class PdfActivity extends Activity {
         super.onCreate(b);
         pageNo=getIntent().getIntExtra("page",1);
         protocolIndex=getIntent().getIntExtra("protocolIndex",-1);
+        htmlAsset=getIntent().getStringExtra("htmlAsset");
         if(pageNo>=62 && !MainActivity.premiumAccess) {
             new AlertDialog.Builder(this).setMessage("این بخش ویژه اشتراک فعال کافه‌بازار است.")
                 .setPositiveButton("باشه",(d,w)->finish()).setOnCancelListener(d->finish()).show();
             return;
         }
         build();
+        if(htmlAsset!=null && !htmlAsset.isEmpty()) {
+            image.setVisibility(View.GONE);
+            replacementPage.setVisibility(View.VISIBLE);
+            replacementPage.getSettings().setSupportZoom(true);
+            replacementPage.getSettings().setBuiltInZoomControls(true);
+            replacementPage.getSettings().setDisplayZoomControls(false);
+            label.setText("پروتکل افزایش فشار خون");
+            replacementPage.loadUrl("file:///android_asset/"+htmlAsset);
+            return;
+        }
         try {
             File f=new File(getCacheDir(),"protocols.pdf");
             if(!f.exists()) {
@@ -86,8 +98,10 @@ public class PdfActivity extends Activity {
             setColor(Color.WHITE); setCornerRadius(28f);
         }});
         Button prev=button("❮");
+        if(htmlAsset!=null) prev.setVisibility(View.GONE);
         prev.setOnClickListener(v->{if(pageNo>1){pageNo--;showPage();}});
         Button next=button("❯");
+        if(htmlAsset!=null) next.setVisibility(View.GONE);
         next.setOnClickListener(v->{if(pageNo<119){
             if(pageNo+1>=62 && !MainActivity.premiumAccess){showLockedPageDialog();return;}
             pageNo++;showPage();
@@ -97,10 +111,16 @@ public class PdfActivity extends Activity {
         label.setGravity(Gravity.CENTER);
         label.setTextSize(13); label.setTypeface(null, android.graphics.Typeface.BOLD);
         Button more=button("⋮ بیشتر");
+        if(htmlAsset!=null) more.setVisibility(View.GONE);
         more.setAlpha(1f);
         more.setTextColor(Color.rgb(15,55,95));
         more.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(226,237,248)));
         more.setOnClickListener(v->showMoreMenu());
+        if(htmlAsset!=null) {
+            Button back=button("← بازگشت به فهرست");
+            back.setOnClickListener(v->finish());
+            bar.addView(back);
+        }
         bar.addView(prev);
         bar.addView(label,new LinearLayout.LayoutParams(0,-2,1));
         bar.addView(next);
