@@ -63,13 +63,23 @@ public class PdfActivity extends Activity {
         }
         try {
             File f=new File(getCacheDir(),"protocols.pdf");
-            if(!f.exists()) {
-                try(InputStream in=getAssets().open("protocols.pdf"); FileOutputStream o=new FileOutputStream(f)) {
-                    byte[] buf=new byte[8192]; int n; while((n=in.read(buf))>0)o.write(buf,0,n);
-                }
+            // Always refresh the cached PDF from the APK assets. An older cached
+            // copy can survive an app update and make later protocol links show
+            // stale, shifted, or apparently blank pages.
+            try(InputStream in=getAssets().open("protocols.pdf");
+                FileOutputStream o=new FileOutputStream(f, false)) {
+                byte[] buf=new byte[8192]; int n;
+                while((n=in.read(buf))>0)o.write(buf,0,n);
+                o.getFD().sync();
             }
             pfd=ParcelFileDescriptor.open(f,ParcelFileDescriptor.MODE_READ_ONLY);
             renderer=new PdfRenderer(pfd);
+            if(renderer.getPageCount()!=119) {
+                label.setText("تعداد صفحات فایل PDF معتبر نیست: "+renderer.getPageCount());
+                renderer.close(); renderer=null; pfd.close(); pfd=null;
+                return;
+            }
+            if(pageNo<1 || pageNo>renderer.getPageCount()) pageNo=1;
             stage.post(this::showPage);
         } catch(Exception e) {
             label.setText("باز کردن فایل اصلی ممکن نشد: "+e.getMessage());
