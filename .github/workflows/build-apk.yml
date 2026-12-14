@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p legacy_archive
           unzip -o Hamrah115-Android-Project.zip -d legacy_archive
-          LEGACY_ROOT="legacy_archive/Hamrah115-Android-Project/ems_app/app/src/main"
+          LEGACY_ROOT="legacy_archive/Hamrah115-Android-Project/Hamrah115-Android-Project/ems_app/app/src/main"
           test -s "$LEGACY_ROOT/assets/protocols.pdf"
           test -s "$LEGACY_ROOT/assets/app_icon_512.png"
           cp "$LEGACY_ROOT/assets/protocols.pdf" ems_app/app/src/main/assets/
