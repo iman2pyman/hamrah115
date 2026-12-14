@@ -35,6 +35,22 @@ jobs:
             cp "$LEGACY_ROOT/res/mipmap-$density/ic_launcher.png" "ems_app/app/src/main/res/mipmap-$density/"
           done
 
+      - name: Audit PDF page-to-protocol mapping
+        run: |
+          PDF="ems_app/app/src/main/assets/protocols.pdf"
+          pdfinfo "$PDF" | grep -E '^(Pages|Page size):'
+          pdftotext -layout "$PDF" /tmp/protocol-pages.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          pages = Path('/tmp/protocol-pages.txt').read_text(errors='replace').split('\\f')
+          print('PDF_PAGE_AUDIT_BEGIN')
+          for n, page in enumerate(pages, 1):
+              lines = [' '.join(x.split()) for x in page.splitlines() if x.strip()]
+              if 75 <= n <= 110:
+                  print(f'{n:03}: ' + (' | '.join(lines[:4])[:280] if lines else '[BLANK PAGE]'))
+          print('PDF_PAGE_AUDIT_END')
+          PY
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
