@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
 
-      # Preview build: restore the PDF and launcher assets from the legacy project archive.
+      # Preview build: restore the PDF and launcher assets from the verified legacy ZIP paths.
       # The archive stores its project under Hamrah115-Android-Project/.
       - name: Restore PDF and launcher assets from legacy archive
         run: |
