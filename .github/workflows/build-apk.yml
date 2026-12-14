@@ -111,13 +111,13 @@ jobs:
       - name: Upload Cafe Bazaar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Hamrah115-CafeBazaar-v1.2.1-Preview
+          name: Hamrah115-CafeBazaar-v1.2.2-Preview
           path: ems_app/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk
           if-no-files-found: error
 
       - name: Upload Full Access APK
         uses: actions/upload-artifact@v4
         with:
-          name: Hamrah115-FullAccess-v1.2.1-Preview
+          name: Hamrah115-FullAccess-v1.2.2-Preview
           path: ems_app/app/build/outputs/apk/full/release/app-full-release.apk
           if-no-files-found: error
