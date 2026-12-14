@@ -1,4 +1,4 @@
-name: Build Hamrah115 Signed Release APK
+name: Build Hamrah115 Cafe Bazaar Update APK
 
 on:
   workflow_dispatch:
@@ -116,27 +116,17 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-        run: gradle --no-daemon assembleBazaarRelease assembleFullRelease
+        run: gradle --no-daemon assembleBazaarRelease
 
       - name: Verify APK signatures
         run: |
           BAZAAR_APK="ems_app/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk"
-          FULL_APK="ems_app/app/build/outputs/apk/full/release/app-full-release.apk"
           test -f "$BAZAAR_APK"
-          test -f "$FULL_APK"
           /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs "$BAZAAR_APK"
-          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs "$FULL_APK"
 
-      - name: Upload Cafe Bazaar APK
+      - name: Upload Cafe Bazaar Update APK
         uses: actions/upload-artifact@v4
         with:
-          name: Hamrah115-CafeBazaar-v1.2.2-Preview
+          name: Hamrah115-CafeBazaar-v1.2.2
           path: ems_app/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk
-          if-no-files-found: error
-
-      - name: Upload Full Access APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Hamrah115-FullAccess-v1.2.2-Preview
-          path: ems_app/app/build/outputs/apk/full/release/app-full-release.apk
           if-no-files-found: error
