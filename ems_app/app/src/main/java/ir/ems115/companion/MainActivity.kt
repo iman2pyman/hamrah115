@@ -158,6 +158,18 @@ class MainActivity : ComponentActivity() {
     }
 
     inner class Bridge {
+        @JavascriptInterface fun openHtml(assetName: String, protocolIndex: Int) {
+            runOnUiThread {
+                if (protocolIndex >= 30 && !premiumActive) {
+                    web.evaluateJavascript("window.showPaywall && window.showPaywall();", null)
+                    return@runOnUiThread
+                }
+                if (assetName != "page71.html") return@runOnUiThread
+                startActivity(android.content.Intent(this@MainActivity, PdfActivity::class.java)
+                    .putExtra("htmlAsset", assetName)
+                    .putExtra("protocolIndex", protocolIndex.coerceIn(0, 60)))
+            }
+        }
         @JavascriptInterface fun openPdf(page: Int, protocolIndex: Int) {
             runOnUiThread {
                 if (page >= 62 && !premiumActive) {
