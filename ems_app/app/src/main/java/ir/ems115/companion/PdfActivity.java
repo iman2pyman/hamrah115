@@ -392,21 +392,79 @@ public class PdfActivity extends Activity {
 
     private void editNote() {
         android.content.SharedPreferences prefs=getSharedPreferences("protocol_data",MODE_PRIVATE);
+        int navy=Color.rgb(15,61,103), blue=Color.rgb(20,119,184);
+        int ink=Color.rgb(25,55,83), muted=Color.rgb(105,128,151);
+        LinearLayout panel=new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(16),dp(15),dp(16),dp(13));
+        panel.setBackground(rounded(Color.rgb(240,247,254),Color.rgb(207,225,242)));
+
+        LinearLayout header=new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(16),dp(14),dp(16),dp(14));
+        header.setBackground(rounded(navy,navy));
+        TextView title=menuText("یادداشت پروتکل",18,Color.WHITE,true);
+        TextView subtitle=menuText("نکته‌ها و توضیحات شخصی خود را اینجا ثبت کنید",11,Color.rgb(218,237,251),false);
+        header.addView(title);
+        LinearLayout.LayoutParams subParams=new LinearLayout.LayoutParams(-1,-2);
+        subParams.topMargin=dp(4);
+        header.addView(subtitle,subParams);
+        LinearLayout.LayoutParams headParams=new LinearLayout.LayoutParams(-1,-2);
+        headParams.bottomMargin=dp(13);
+        panel.addView(header,headParams);
+
         EditText input=new EditText(this);
         input.setGravity(Gravity.TOP|Gravity.RIGHT);
-        input.setMinLines(4);
+        input.setTextDirection(View.TEXT_DIRECTION_RTL);
+        input.setTextSize(14);
+        input.setTextColor(ink);
+        input.setHintTextColor(muted);
+        input.setMinLines(5);
+        input.setMaxLines(9);
+        input.setPadding(dp(14),dp(13),dp(14),dp(13));
         input.setHint("یادداشت مربوط به این پروتکل…");
         input.setText(prefs.getString("note_"+protocolIndex,""));
-        new AlertDialog.Builder(this).setTitle("یادداشت پروتکل").setView(input)
-            .setNegativeButton("بستن",(d,w)->d.dismiss())
-            .setNeutralButton("حذف یادداشت",(d,w)->{
-                prefs.edit().remove("note_"+protocolIndex).apply();
-            })
-            .setPositiveButton("ذخیره",(d,w)->{
-                prefs.edit().putString("note_"+protocolIndex,input.getText().toString().trim()).apply();
-            }).show();
-    }
+        input.setBackground(rounded(Color.WHITE,Color.rgb(205,222,239)));
+        input.setElevation(dp(2));
+        LinearLayout.LayoutParams inputParams=new LinearLayout.LayoutParams(-1,-2);
+        inputParams.bottomMargin=dp(14);
+        panel.addView(input,inputParams);
 
+        LinearLayout actions=new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        Button cancel=button("بستن");
+        Button delete=button("حذف");
+        Button save=button("ذخیره یادداشت");
+        cancel.setTextColor(muted);
+        delete.setTextColor(Color.rgb(190,65,70));
+        save.setTextColor(Color.WHITE);
+        save.setBackground(rounded(blue,blue));
+        LinearLayout.LayoutParams actionParams=new LinearLayout.LayoutParams(0,dp(46),1);
+        actionParams.setMargins(dp(3),0,dp(3),0);
+        actions.addView(cancel,actionParams);
+        actions.addView(delete,actionParams);
+        actions.addView(save,new LinearLayout.LayoutParams(0,dp(46),1.25f));
+        panel.addView(actions);
+
+        AlertDialog dialog=new AlertDialog.Builder(this).setView(panel).create();
+        cancel.setOnClickListener(v->dialog.dismiss());
+        delete.setOnClickListener(v->{
+            prefs.edit().remove("note_"+protocolIndex).apply();
+            label.setText("یادداشت این پروتکل حذف شد.");
+            dialog.dismiss();
+        });
+        save.setOnClickListener(v->{
+            prefs.edit().putString("note_"+protocolIndex,input.getText().toString().trim()).apply();
+            label.setText("یادداشت پروتکل ذخیره شد.");
+            dialog.dismiss();
+        });
+        dialog.show();
+        if(dialog.getWindow()!=null){
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels-dp(28),dp(430)),-2);
+        }
+    }
     @Override public void onBackPressed() { finish(); }
 
     @Override protected void onDestroy() {
