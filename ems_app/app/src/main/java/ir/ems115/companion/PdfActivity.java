@@ -34,6 +34,7 @@ public class PdfActivity extends Activity {
     private Bitmap bitmap;
     private FrameLayout stage;
     private WebView replacementPage;
+    private AlertDialog moreDialog;
     private boolean replacementLoaded=false;
     private String htmlAsset=null;
     private final Matrix imageMatrix=new Matrix();
@@ -266,24 +267,120 @@ public class PdfActivity extends Activity {
         }
     }
 
+    private int dp(float value) {
+        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private android.graphics.drawable.GradientDrawable rounded(int color, int strokeColor) {
+        android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(18));
+        d.setStroke(dp(1),strokeColor);
+        return d;
+    }
+
+    private TextView menuText(String value, int size, int color, boolean bold) {
+        TextView t=new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        if(bold)t.setTypeface(null,android.graphics.Typeface.BOLD);
+        return t;
+    }
+
+    private void addMoreAction(LinearLayout list, String icon, String title, String subtitle,
+                               int accent, Runnable action) {
+        LinearLayout row=new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(13),dp(9),dp(13),dp(9));
+        row.setBackground(rounded(Color.rgb(248,251,255),Color.rgb(222,233,245)));
+        row.setElevation(dp(2));
+        TextView symbol=menuText(icon,21,accent,true);
+        symbol.setGravity(Gravity.CENTER);
+        symbol.setBackground(rounded(Color.rgb(231,241,252),Color.rgb(215,230,246)));
+        LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(46),dp(46));
+        iconParams.setMargins(0,0,dp(12),0);
+        row.addView(symbol,iconParams);
+        LinearLayout labels=new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.setGravity(Gravity.CENTER_VERTICAL);
+        labels.addView(menuText(title,14,Color.rgb(19,48,79),true));
+        TextView hint=menuText(subtitle,11,Color.rgb(105,126,149),false);
+        LinearLayout.LayoutParams hintParams=new LinearLayout.LayoutParams(-1,-2);
+        hintParams.topMargin=dp(3);
+        labels.addView(hint,hintParams);
+        row.addView(labels,new LinearLayout.LayoutParams(0,-2,1));
+        TextView arrow=menuText("‹",25,Color.rgb(104,139,174),true);
+        row.addView(arrow,new LinearLayout.LayoutParams(dp(20),-2));
+        LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(-1,-2);
+        rowParams.bottomMargin=dp(8);
+        list.addView(row,rowParams);
+        row.setOnClickListener(v->action.run());
+    }
+
     private void showMoreMenu() {
         if(protocolIndex<0) return;
         android.content.SharedPreferences prefs=getSharedPreferences("protocol_data",MODE_PRIVATE);
-        String[] options={"نشانه‌گذاری زرد","نشانه‌گذاری قرمز","نشانه‌گذاری سبز","حذف نشانه‌گذاری",
-            prefs.getBoolean("favorite_"+protocolIndex,false)?"حذف از علاقه‌مندی‌ها":"افزودن به علاقه‌مندی‌ها",
-            prefs.getString("note_"+protocolIndex,"").isEmpty()?"نوشتن یادداشت":"مشاهده / ویرایش یادداشت"};
-        new AlertDialog.Builder(this).setTitle("بیشتر").setItems(options,(dialog,which)->{
-            if(which==0)saveMarker("yellow");
-            else if(which==1)saveMarker("red");
-            else if(which==2)saveMarker("green");
-            else if(which==3)saveMarker("");
-            else if(which==4) {
+        boolean favorite=prefs.getBoolean("favorite_"+protocolIndex,false);
+        boolean hasNote=!prefs.getString("note_"+protocolIndex,"").trim().isEmpty();
+
+        LinearLayout panel=new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(16),dp(14),dp(16),dp(10));
+        panel.setBackground(rounded(Color.rgb(239,246,253),Color.rgb(210,226,243)));
+
+        LinearLayout header=new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(16),dp(13),dp(16),dp(13));
+        header.setBackground(rounded(Color.rgb(18,65,112),Color.rgb(18,65,112)));
+        TextView heading=menuText("ابزارهای پروتکل",18,Color.WHITE,true);
+        TextView description=menuText("یادداشت، نشانه‌گذاری و دسترسی سریع",11,Color.rgb(218,234,250),false);
+        header.addView(heading);
+        LinearLayout.LayoutParams descParams=new LinearLayout.LayoutParams(-1,-2);
+        descParams.topMargin=dp(4);
+        header.addView(description,descParams);
+        LinearLayout.LayoutParams headerParams=new LinearLayout.LayoutParams(-1,-2);
+        headerParams.bottomMargin=dp(13);
+        panel.addView(header,headerParams);
+
+        addMoreAction(panel,"🟨","نشانه‌گذاری زرد","برای صفحه‌های مهم و نکات کلیدی",Color.rgb(208,151,22),()->{
+            if(moreDialog!=null)moreDialog.dismiss(); saveMarker("yellow");
+        });
+        addMoreAction(panel,"🟥","نشانه‌گذاری قرمز","برای موارد فوری و نیازمند توجه",Color.rgb(208,65,70),()->{
+            if(moreDialog!=null)moreDialog.dismiss(); saveMarker("red");
+        });
+        addMoreAction(panel,"🟩","نشانه‌گذاری سبز","برای مرور و مطالعه دوباره",Color.rgb(42,151,103),()->{
+            if(moreDialog!=null)moreDialog.dismiss(); saveMarker("green");
+        });
+        addMoreAction(panel,"✕","حذف نشانه‌گذاری","پاک کردن علامت ثبت‌شده برای این پروتکل",Color.rgb(104,119,137),()->{
+            if(moreDialog!=null)moreDialog.dismiss(); saveMarker("");
+        });
+        addMoreAction(panel,favorite?"★":"☆",favorite?"حذف از علاقه‌مندی‌ها":"افزودن به علاقه‌مندی‌ها",
+            "ذخیره یا حذف این پروتکل از فهرست شخصی",Color.rgb(224,151,43),()->{
+                if(moreDialog!=null)moreDialog.dismiss();
                 boolean next=!prefs.getBoolean("favorite_"+protocolIndex,false);
                 prefs.edit().putBoolean("favorite_"+protocolIndex,next).apply();
                 new AlertDialog.Builder(this).setMessage(next?"به علاقه‌مندی‌ها افزوده شد.":"از علاقه‌مندی‌ها حذف شد.")
                     .setPositiveButton("باشه",null).show();
-            } else if(which==5)editNote();
-        }).show();
+            });
+        addMoreAction(panel,"✎",hasNote?"مشاهده / ویرایش یادداشت":"نوشتن یادداشت",
+            "ثبت نکته شخصی برای همین پروتکل",Color.rgb(46,125,190),()->{
+                if(moreDialog!=null)moreDialog.dismiss(); editNote();
+            });
+
+        TextView close=menuText("بستن",13,Color.rgb(37,87,135),true);
+        close.setGravity(Gravity.CENTER);
+        close.setPadding(0,dp(10),0,dp(7));
+        panel.addView(close,new LinearLayout.LayoutParams(-1,-2));
+        close.setOnClickListener(v->{if(moreDialog!=null)moreDialog.dismiss();});
+
+        moreDialog=new AlertDialog.Builder(this).setView(panel).create();
+        moreDialog.show();
+        if(moreDialog.getWindow()!=null) {
+            moreDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            moreDialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels-dp(28),dp(430)),-2);
+        }
     }
 
     private void saveMarker(String color) {
