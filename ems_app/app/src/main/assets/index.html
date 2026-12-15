@@ -22,6 +22,33 @@ main.wrap{max-width:none;width:100%;padding:0;margin:0}
 body.dark #landing.landingPoster{filter:brightness(.88)}
 @media(min-width:600px){#landing.landingPoster{max-width:520px;margin:0 auto;height:100svh;background-size:100% 100%}}
 @media(max-height:650px){#landing.landingPoster{min-height:500px}}
+
+/* IA Digital unified visual language for all inner screens */
+:root{--bg:#edf4fb;--card:#ffffff;--ink:#12385d;--muted:#627f9d;--accent:#0877c9;--line:#cfe0ef;--soft:#e1f1ff}
+body.dark{--bg:#091a2b;--card:#102b43;--ink:#eaf5ff;--muted:#a9c5dc;--accent:#54b7f4;--line:#234765;--soft:#173c5b}
+body{background:radial-gradient(ellipse at 50% 0%,#dceeff 0,var(--bg) 62%);color:var(--ink)}
+body.dark{background:radial-gradient(ellipse at 50% 0%,#153b59 0,var(--bg) 65%)}
+.item,.panel,.subscriptionBar,.modalCard,.annexEntry{box-shadow:0 7px 22px #07345b12}
+body.dark .item,body.dark .panel,body.dark .subscriptionBar,body.dark .annexEntry{box-shadow:0 8px 24px #0003}
+.btn{background:linear-gradient(135deg,#087fd0,#07529a);box-shadow:0 5px 14px #0873bd25}
+body.dark .btn{background:linear-gradient(135deg,#168bd0,#07558f)}
+.chip{border-radius:999px;transition:background .18s,border-color .18s}
+.chip.active{background:linear-gradient(135deg,#d9efff,#b9ddfa);border-color:#1684c8;color:#073d68}
+body.dark .chip.active{background:linear-gradient(135deg,#164b70,#123957);border-color:#55b7f2;color:#f0f9ff}
+.toolbar .btn,.annexControl{border-radius:999px}
+.annexEntry{position:relative;overflow:hidden;border:1px solid #8bc7ed;border-radius:22px 12px 22px 12px;padding:14px 16px;background:linear-gradient(115deg,#f8fcff 0%,#e5f4ff 55%,#cde9fc 100%);color:#103b60;box-shadow:0 9px 22px #07538b20;transition:transform .18s,box-shadow .18s}
+.annexEntry:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(#35b6ed,#0862a8)}
+.annexEntry:active{transform:scale(.985)}
+.annexEntry .ico{width:48px;height:48px;display:grid;place-items:center;border-radius:17px 9px 17px 9px;background:linear-gradient(145deg,#168ed2,#074d88);color:#fff;font-size:23px;box-shadow:0 5px 13px #06467555}
+.annexEntry .title,.annexEntry b{font-size:14px;color:#103b60}
+.annexEntry .meta{color:#527895}
+.annexEntry .right{color:#0874b8;font-size:25px;font-weight:900}
+body.dark .annexEntry{border-color:#2b739e;background:linear-gradient(115deg,#153b57,#102d46 58%,#0d263c);color:#eaf7ff;box-shadow:0 9px 24px #0004}
+body.dark .annexEntry .ico{background:linear-gradient(145deg,#168ed2,#07518d);box-shadow:0 5px 15px #0005}
+body.dark .annexEntry .title,body.dark .annexEntry b{color:#f0f8ff}
+body.dark .annexEntry .meta,body.dark .annexEntry .right{color:#8ed2ff}
+.modalHead,.paywallHead{background:linear-gradient(130deg,#082d50,#0878bd 58%,#19a0cf)}
+body.dark .modalHead,body.dark .paywallHead{background:linear-gradient(130deg,#061b30,#104b72 58%,#087eae)}
 </style></head><body><header><div class="headerActions"><button class="theme" onclick="toggleTheme()" id="themeBtn">🌙 حالت شب</button><button class="langBtn" onclick="toggleLanguage()" id="langBtn">English</button><button class="aboutBtn" onclick="showAbout()" id="aboutBtn">ⓘ درباره برنامه</button></div><div class="headerBrand"><span class="appLogo" aria-hidden="true">🚑</span><span id="headerTitle">همراه اورژانس ۱۱۵</span></div></header><main class="wrap"><section id="landing" class="landingPoster">
 <div class="landingSettings">
 <button class="landingSetting langSetting" onclick="toggleLanguage()" aria-label="Change language"><span class="ico">🌐</span><span id="landingLang">تغییر زبان</span></button>
